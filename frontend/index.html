@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Digital Bank - Premium Wealth Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-indigo: #6366f1;
+            --accent-indigo-glow: rgba(99, 102, 241, 0.4);
+            
+            /* Tier Colors */
+            --savings-color: #3b82f6;
+            --savings-gradient: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            --checking-color: #10b981;
+            --checking-gradient: linear-gradient(135deg, #064e3b, #10b981);
+            --premium-color: #fbbf24;
+            --premium-gradient: linear-gradient(135deg, #1e1b4b, #b45309);
+            
+            --success: #10b981;
+            --danger: #f43f5e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* TOAST NOTIFICATION SYSTEM */
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border-left: 4px solid var(--accent-indigo);
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 320px;
+            max-width: 450px;
+            transform: translateX(120%);
+            animation: slideIn 0.3s forwards;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideIn {
+            to { transform: translateX(0); }
+        }
+
+        .toast.fade-out {
+            animation: slideOut 0.3s forwards;
+        }
+
+        @keyframes slideOut {
+            to { transform: translateX(120%); opacity: 0; }
+        }
+
+        .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* PORTAL / GATE VIEW */
+        #portal-container {
+            width: 90%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin: 40px 0;
+        }
+
+        .portal-brand-side {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(88, 28, 135, 0.4)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.03)" stroke-width="1" fill="none"/></svg>');
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--card-border);
+            position: relative;
+        }
+
+        .portal-brand-side::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 250px;
+            height: 250px;
+            background: var(--accent-indigo);
+            filter: blur(120px);
+            opacity: 0.25;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            z-index: 1;
+        }
+
+        .brand-logo-icon {
+            color: var(--accent-indigo);
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .brand-moto {
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .brand-moto h1 {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-moto p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 400;
+            max-width: 320px;
+        }
+
+        .portal-form-side {
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .form-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .form-tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .form-tab-btn.active {
+            background: var(--accent-indigo);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px var(--accent-indigo-glow);
+        }
+
+        .portal-form-box {
+            display: none;
+        }
+
+        .portal-form-box.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            background: rgba(17, 24, 39, 0.8);
+        }
+
+        .action-btn {
+            width: 100%;
+            background: var(--accent-indigo);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--accent-indigo-glow);
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.5);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        /* MAIN APP CONTAINER */
+        #main-app {
+            display: none;
+            width: 96%;
+            max-width: 1440px;
+            height: 90vh;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            grid-template-columns: 280px 1fr;
+            margin: 20px auto;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.6);
+            border-right: 1px solid var(--card-border);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 32px;
+        }
+
+        .profile-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #10b981);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .profile-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-acc-no {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .tier-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .tier-badge.savings { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .tier-badge.checking { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .tier-badge.premium { background: rgba(251, 191, 36, 0.15); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.3); box-shadow: 0 0 10px rgba(251, 191, 36, 0.15); }
+
+        .status-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .status-badge.suspended { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.12);
+            border-left: 3px solid var(--accent-indigo);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: rgba(244, 63, 94, 0.08);
+            border: 1px solid rgba(244, 63, 94, 0.15);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.2);
+        }
+
+        /* MAIN CONTENT AREA */
+        .content-area {
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* DASHBOARD TAB */
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .welcome-msg h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .welcome-msg p {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-indigo);
+        }
+
+        .stat-card.inflow::after { background: var(--success); }
+        .stat-card.outflow::after { background: var(--danger); }
+
+        .stat-info h4 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .stat-info .amount {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .stat-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--accent-indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-card.inflow .stat-icon-wrapper { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .stat-card.outflow .stat-icon-wrapper { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+
+        /* VIRTUAL CREDIT CARD */
+        .dash-row {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 32px;
+        }
+
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .virtual-card {
+            width: 100%;
+            height: 220px;
+            border-radius: 20px;
+            padding: 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .virtual-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            filter: blur(10px);
+        }
+
+        .virtual-card.card-savings {
+            background: var(--savings-gradient);
+        }
+
+        .virtual-card.card-checking {
+            background: var(--checking-gradient);
+        }
+
+        .virtual-card.card-premium {
+            background: var(--premium-gradient);
+            border-color: rgba(251, 191, 36, 0.3);
+            box-shadow: 0 15px 30px rgba(251, 191, 36, 0.15);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 1;
+        }
+
+        .card-chip {
+            width: 38px;
+            height: 30px;
+            background: linear-gradient(135deg, #fef08a, #ca8a04);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-chip::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0,0,0,0.1) 4px, rgba(0,0,0,0.1) 8px),
+                        repeating-linear-gradient(90deg, transparent, transparent 6px, rgba(0,0,0,0.1) 6px, rgba(0,0,0,0.1) 12px);
+        }
+
+        .card-brand {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 1px;
+            font-style: italic;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-number {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            word-spacing: 4px;
+            margin: 20px 0;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 1;
+        }
+
+        .card-holder-info h5 {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .card-holder-name {
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .card-expiry h5 {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .card-expiry p {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .recent-box {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .recent-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .view-all-link {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-indigo);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+
+        .mini-tx-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .empty-tx {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            gap: 8px;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tx-icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tx-icon-circle.deposit { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .tx-icon-circle.withdrawal { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+        .tx-icon-circle.transfer { background: rgba(99, 102, 241, 0.1); color: var(--accent-indigo); }
+        
+        .tx-info h5 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tx-info p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .tx-right {
+            text-align: right;
+        }
+
+        .tx-amount {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .tx-amount.positive { color: var(--success); }
+        .tx-amount.negative { color: var(--danger); }
+
+        /* FORM COMPONENT DESIGNS */
+        .form-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 36px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-card p.subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 16px;
+        }
+
+        .quick-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent-indigo);
+            border-color: var(--accent-indigo);
+            box-shadow: 0 4px 10px var(--accent-indigo-glow);
+        }
+
+        /* ACTIONS PANEL (DEPOSIT & WITHDRAW COMBINED) */
+        .split-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .action-select-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-select-btn.active {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--accent-indigo);
+            color: var(--text-primary);
+        }
+
+        /* ADVANCED TRANSACTION HISTORY TABLE */
+        .history-controls {
+            display: grid;
+            grid-template-columns: 1fr 180px 140px;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px 16px 12px 42px;
+            border-radius: 12px;
+            color: white;
+            outline: none;
+        }
+
+        .search-wrapper input:focus {
+            border-color: var(--accent-indigo);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .search-icon-svg {
+            position: absolute;
+            left: 14px;
+            top: 13px;
+            color: var(--text-secondary);
+        }
+
+        .filter-select, .download-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select option {
+            background: var(--bg-secondary);
+            color: white;
+        }
+
+        .download-btn {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge-type {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        
+        .badge-type.deposit { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .badge-type.withdrawal { background: rgba(244, 63, 94, 0.1); color: var(--danger); }
+        .badge-type.transfer_sent { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+        .badge-type.transfer_received { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-type.welcome { background: rgba(99, 102, 241, 0.1); color: var(--accent-indigo); }
+        .badge-type.status_change { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        .btn-receipt {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .btn-receipt:hover {
+            background: var(--accent-indigo);
+            border-color: var(--accent-indigo);
+            box-shadow: 0 4px 10px var(--accent-indigo-glow);
+        }
+
+        /* WEALTH CALCULATOR */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .calc-result-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .calc-result-box h4 {
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .calc-result-box .calc-amount {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--success);
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .interest-badge-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* SUSPEND PANEL */
+        .danger-panel {
+            border: 1px dashed rgba(244, 63, 94, 0.4);
+            background: rgba(244, 63, 94, 0.02);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .danger-desc h5 {
+            color: var(--danger);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .danger-desc p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-btn {
+            background: var(--danger);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toggle-btn.activate {
+            background: var(--success);
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .receipt-modal {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 440px;
+            padding: 32px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-overlay.active .receipt-modal {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-logo {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .receipt-success-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 12px auto;
+        }
+
+        .receipt-status-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .receipt-row .label {
+            color: var(--text-secondary);
+        }
+
+        .receipt-row .val {
+            font-weight: 500;
+            text-align: right;
+            max-width: 200px;
+            word-break: break-all;
+        }
+
+        .receipt-total {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 0;
+            margin: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .receipt-total .label {
+            font-weight: 600;
+        }
+
+        .receipt-total .amount {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent-indigo);
+        }
+
+        .modal-close-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* LOADING SPINNER */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* RESPONSIVE MEDIA */
+        @media(max-width: 1024px) {
+            #main-app {
+                grid-template-columns: 80px 1fr;
+                height: 95vh;
+            }
+            .sidebar-brand span, .profile-section, .nav-item span {
+                display: none;
+            }
+            .nav-item {
+                justify-content: center;
+            }
+            .dash-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 768px) {
+            #portal-container {
+                grid-template-columns: 1fr;
+            }
+            .portal-brand-side {
+                padding: 32px;
+                border-right: none;
+                border-bottom: 1px solid var(--card-border);
+            }
+            .portal-form-side {
+                padding: 32px;
+            }
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            .history-controls {
+                grid-template-columns: 1fr;
+            }
+            .calc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- PORTAL GATE CONTAINER -->
+    <div id="portal-container">
+        <div class="portal-brand-side">
+            <div class="brand-header">
+                <svg class="brand-logo-icon" width="28" height="28" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>APEX BANK</span>
+            </div>
+            <div class="brand-moto">
+                <h1>Next-Gen Financial Shield.</h1>
+                <p>Access your elite wealth assets, transfer instantly, and observe dynamic yields in a secured space.</p>
+            </div>
+        </div>
+        
+        <div class="portal-form-side">
+            <div class="form-tabs">
+                <button id="tab-login" class="form-tab-btn active" onclick="switchPortalTab('login')">Access Vault</button>
+                <button id="tab-register" class="form-tab-btn" onclick="switchPortalTab('register')">Open Account</button>
+            </div>
+
+            <!-- LOGIN BOX -->
+            <div id="loginForm" class="portal-form-box active">
+                <h3 class="form-title">Welcome Back</h3>
+                <p class="form-subtitle">Enter your banking credentials to open secure vault.</p>
+                
+                <div class="input-group">
+                    <label>Account Number</label>
+                    <input type="number" id="loginAccNo" placeholder="e.g. 10020304" required>
+                </div>
+                
+                <button class="action-btn" id="loginBtn" onclick="accessAccount()">
+                    <span>Verify Account</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- REGISTER BOX -->
+            <div id="registerForm" class="portal-form-box">
+                <h3 class="form-title">Create Elite Membership</h3>
+                <p class="form-subtitle">Open your personalized ledger instantly.</p>
+                
+                <div class="input-group">
+                    <label>Account Number</label>
+                    <input type="number" id="regAccNo" placeholder="Enter custom account number" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter account holder name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Account Tier Type</label>
+                    <select id="regType">
+                        <option value="SAVINGS">Standard Savings (3% APY)</option>
+                        <option value="CHECKING">Vibrant Checking (1.5% APY)</option>
+                        <option value="PREMIUM">Premium VIP Exclusive (5.5% APY)</option>
+                    </select>
+                </div>
+                
+                <button class="action-btn" id="registerBtn" onclick="createAccount()">
+                    <span>Open Account</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP DASHBOARD -->
+    <div id="main-app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-brand">
+                    <svg class="brand-logo-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>APEX BANK</span>
+                </div>
+
+                <div class="profile-section">
+                    <div class="avatar" id="sidebarAvatar">-</div>
+                    <h4 class="profile-name" id="sidebarName">Loading...</h4>
+                    <p class="profile-acc-no" id="sidebarAccNo">#------</p>
+                    <span class="tier-badge" id="sidebarTier">STANDARD</span>
+                    <span class="status-badge" id="sidebarStatus">ACTIVE</span>
+                </div>
+
+                <nav class="nav-menu">
+                    <button class="nav-item active" onclick="switchAppTab('overview', this)">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-item" onclick="switchAppTab('transfer', this)">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"><path d="M17 3L21 7L17 11"/><path d="M3 14H17"/><path d="M7 21L3 17L7 13"/><path d="M21 10H7"/></svg>
+                        <span>Transfer Funds</span>
+                    </button>
+                    <button class="nav-item" onclick="switchAppTab('actions', this)">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <span>Deposit / Withdraw</span>
+                    </button>
+                    <button class="nav-item" id="txHistoryBtnTab" onclick="switchAppTab('history', this)">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Transaction Ledger</span>
+                    </button>
+                    <button class="nav-item" onclick="switchAppTab('settings', this)">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Portal Settings</span>
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span>Exit Vault</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENT SECTION -->
+        <main class="content-area">
+            
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="tab-content active">
+                <div class="dash-header">
+                    <div class="welcome-msg">
+                        <h2>Welcome to Apex Vault</h2>
+                        <p>Track your real-time assets and digital bank transactions</p>
+                    </div>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card balance">
+                        <div class="stat-info">
+                            <h4>Ledger Balance</h4>
+                            <div class="amount" id="dashBalance">$0.00</div>
+                        </div>
+                        <div class="stat-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M16 14h.01M12 14h.01"/></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card inflow">
+                        <div class="stat-info">
+                            <h4>Total Credits</h4>
+                            <div class="amount" id="dashCredits">$0.00</div>
+                        </div>
+                        <div class="stat-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card outflow">
+                        <div class="stat-info">
+                            <h4>Total Debits</h4>
+                            <div class="amount" id="dashDebits">$0.00</div>
+                        </div>
+                        <div class="stat-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-row">
+                    <div class="card-container">
+                        <h3>Visual Security Card</h3>
+                        <div class="virtual-card card-savings" id="virtualCard">
+                            <div class="card-top">
+                                <div class="card-chip"></div>
+                                <div class="card-brand" id="cardBrandText">SAVINGS</div>
+                            </div>
+                            <div class="card-number" id="cardNumberText">•••• •••• •••• ----</div>
+                            <div class="card-bottom">
+                                <div class="card-holder-info">
+                                    <h5>Vault Owner</h5>
+                                    <div class="card-holder-name" id="cardHolderText">Loading...</div>
+                                </div>
+                                <div class="card-expiry">
+                                    <h5>Status</h5>
+                                    <p id="cardStatusText">ACTIVE</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-box">
+                        <div class="recent-header">
+                            <h4 class="recent-title">Recent Transactions</h4>
+                            <span class="view-all-link" onclick="triggerViewAllLedger()">View All Ledger</span>
+                        </div>
+                        <div class="mini-tx-list" id="miniTransactions">
+                            <div class="empty-tx">Loading transactions...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSFER TAB -->
+            <div id="transfer" class="tab-content">
+                <div class="form-card">
+                    <h3>Liquid Transfer Panel</h3>
+                    <p class="subtitle">Instantly route cash balances to alternative account ledgers within the Apex System.</p>
+                    
+                    <div class="input-group">
+                        <label>Recipient Account Number</label>
+                        <input type="number" id="transferToAcc" placeholder="Enter recipient 8-digit account number" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Amount to Send ($)</label>
+                        <input type="number" id="transferAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                    </div>
+
+                    <button class="action-btn" id="transferSubmitBtn" onclick="performTransfer()">
+                        <span>Initiate Transfer</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ACTION TAB (DEPOSIT / WITHDRAW) -->
+            <div id="actions" class="tab-content">
+                <div class="form-card">
+                    <h3>Ledger Adjustment Panel</h3>
+                    <p class="subtitle">Directly load or retrieve funds to adjust your current ledger state.</p>
+
+                    <div class="split-box">
+                        <button class="action-select-btn active" id="action-dep-tab" onclick="switchActionType('deposit')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                            <span>Load Cash (Deposit)</span>
+                        </button>
+                        <button class="action-select-btn" id="action-wd-tab" onclick="switchActionType('withdraw')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                            <span>Retrieve Cash (Withdraw)</span>
+                        </button>
+                    </div>
+
+                    <div class="quick-presets">
+                        <button class="preset-btn" onclick="applyPreset(10)">+$10</button>
+                        <button class="preset-btn" onclick="applyPreset(50)">+$50</button>
+                        <button class="preset-btn" onclick="applyPreset(100)">+$100</button>
+                        <button class="preset-btn" onclick="applyPreset(500)">+$500</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label id="actionAmountLabel">Amount ($)</label>
+                        <input type="number" id="actionAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                    </div>
+
+                    <button class="action-btn" id="actionSubmitBtn" onclick="performAction()">
+                        <span id="actionSubmitText">Load Cash</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LEDGER TAB -->
+            <div id="history" class="tab-content">
+                <div class="dash-header">
+                    <div class="welcome-msg">
+                        <h2>Transaction Ledger</h2>
+                        <p>Complete historical log of active account adjustments.</p>
+                    </div>
+                </div>
+
+                <div class="history-controls">
+                    <div class="search-wrapper">
+                        <input type="text" id="txSearchInput" placeholder="Search by note, description or ID..." onkeyup="filterLedger()">
+                        <svg class="search-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+
+                    <select class="filter-select" id="txFilterSelect" onchange="filterLedger()">
+                        <option value="ALL">All Operations</option>
+                        <option value="DEPOSIT">Deposits Only</option>
+                        <option value="WITHDRAWAL">Withdrawals Only</option>
+                        <option value="TRANSFER">Transfers Only</option>
+                    </select>
+
+                    <button class="download-btn" onclick="downloadCSV()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        <span>Export CSV</span>
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Ref ID</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Adjust Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullLedgerTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-secondary);">No ledger records found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settings" class="tab-content">
+                <div class="dash-header">
+                    <div class="welcome-msg">
+                        <h2>Portal Settings</h2>
+                        <p>Verify administrative settings and evaluate projection capabilities.</p>
+                    </div>
+                </div>
+
+                <div class="calc-grid">
+                    <div class="form-card" style="margin: 0;">
+                        <h3>Simulation Projection</h3>
+                        <p class="subtitle" style="margin-bottom: 20px;">Project growth of current balance over time based on account APY.</p>
+                        
+                        <div class="input-group">
+                            <label>Timeline Horizon</label>
+                            <select id="simYears" onchange="calculateSimulation()">
+                                <option value="1">1 Year Horizon</option>
+                                <option value="5">5 Years Horizon</option>
+                                <option value="10">10 Years Horizon</option>
+                            </select>
+                        </div>
+
+                        <div class="calc-result-box">
+                            <h4>Projected Capital Value</h4>
+                            <div class="calc-amount" id="simResult">$0.00</div>
+                            <div class="interest-badge-desc" id="simInterestDesc">Calculated at --% Annual Compound Interest.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-card" style="margin: 0;">
+                        <h3>System Information</h3>
+                        <p class="subtitle" style="margin-bottom: 20px;">Security and operational attributes of the vault portal.</p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                            <div class="receipt-row"><span class="label">Creation Date</span><span class="val" id="metaCreatedOn">--</span></div>
+                            <div class="receipt-row"><span class="label">Vault Tier Category</span><span class="val" id="metaTier">--</span></div>
+                            <div class="receipt-row"><span class="label">Operational Status</span><span class="val" id="metaStatus">--</span></div>
+                            <div class="receipt-row"><span class="label">Simulated Rate (APY)</span><span class="val" id="metaRate">--</span></div>
+                        </div>
+
+                        <div class="danger-panel">
+                            <div class="danger-desc">
+                                <h5 id="statusActionTitle">Suspend Account</h5>
+                                <p id="statusActionDesc">Locks the ledger completely preventing modifications.</p>
+                            </div>
+                            <button class="toggle-btn" id="toggleStatusBtn" onclick="toggleAccountStatus()">Lock Ledger</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- INVOICE/RECEIPT MODAL -->
+    <div class="modal-overlay" id="receiptModalOverlay" onclick="closeReceiptModal(event)">
+        <div class="receipt-modal" id="receiptModal">
+            <div class="receipt-header">
+                <div class="receipt-logo">
+                    <svg class="brand-logo-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>APEX DIGITAL BANK</span>
+                </div>
+                <div class="receipt-success-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h4 class="receipt-status-title">Transaction Receipt</h4>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">State Verified & Logged</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="receipt-row"><span class="label">Transaction Date</span><span class="val" id="recDate">--</span></div>
+                <div class="receipt-row"><span class="label">Reference ID</span><span class="val" id="recId">--</span></div>
+                <div class="receipt-row"><span class="label">Account Number</span><span class="val" id="recAcc">--</span></div>
+                <div class="receipt-row"><span class="label">Adjustment Mode</span><span class="val" id="recType">--</span></div>
+                <div class="receipt-row"><span class="label">Notes / Logs</span><span class="val" id="recNote">--</span></div>
+            </div>
+
+            <div class="receipt-total">
+                <span class="label">TOTAL MOVEMENT</span>
+                <span class="amount" id="recAmount">$0.00</span>
+            </div>
+
+            <button class="modal-close-btn" onclick="document.getElementById('receiptModalOverlay').classList.remove('active')">Dismiss Receipt</button>
+        </div>
+    </div>
+
+    <script>
+        const baseURL = "http://localhost:8080/bank";
+        let activeAccount = null;
+        let activeTab = "overview";
+        let activeActionType = "deposit";
+        let transactionsList = [];
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            
+            let icon = '⚡';
+            if (type === "success") icon = '✓';
+            else if (type === "error") icon = '✕';
+            else if (type === "warning") icon = '⚠';
+
+            toast.innerHTML = `
+                <span class="toast-icon">${icon}</span>
+                <div class="toast-content">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add("fade-out");
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // SWITCH PORTAL TAB
+        function switchPortalTab(tab) {
+            document.getElementById("tab-login").classList.remove("active");
+            document.getElementById("tab-register").classList.remove("active");
+            document.getElementById("loginForm").classList.remove("active");
+            document.getElementById("registerForm").classList.remove("active");
+
+            if (tab === "login") {
+                document.getElementById("tab-login").classList.add("active");
+                document.getElementById("loginForm").classList.add("active");
+            } else {
+                document.getElementById("tab-register").classList.add("active");
+                document.getElementById("registerForm").classList.add("active");
+            }
+        }
+
+        // ACCESS AN ACCOUNT
+        function accessAccount() {
+            const accNo = document.getElementById("loginAccNo").value.trim();
+            if (!accNo) {
+                showToast("Please supply a valid account number", "error");
+                return;
+            }
+
+            const loginBtn = document.getElementById("loginBtn");
+            const btnOriginalHTML = loginBtn.innerHTML;
+            loginBtn.innerHTML = `<span class="spinner"></span>`;
+            loginBtn.disabled = true;
+
+            fetch(`${baseURL}/account/${accNo}`)
+            .then(res => {
+                if (!res.ok) throw new Error("Connection error");
+                return res.json().catch(() => null);
+            })
+            .then(data => {
+                if (!data) {
+                    showToast("Vault Account not registered. Create one now!", "error");
+                    loginBtn.innerHTML = btnOriginalHTML;
+                    loginBtn.disabled = false;
+                    return;
+                }
+                
+                activeAccount = data;
+                showToast(`Vault Security Verified. Welcome, ${data.name}!`);
+                initializeDashboard(data);
+            })
+            .catch(err => {
+                showToast("System offline. Validate server is running.", "error");
+                loginBtn.innerHTML = btnOriginalHTML;
+                loginBtn.disabled = false;
+            });
+        }
+
+        // CREATE A NEW ACCOUNT
+        function createAccount() {
+            const accNo = document.getElementById("regAccNo").value.trim();
+            const name = document.getElementById("regName").value.trim();
+            const type = document.getElementById("regType").value;
+
+            if (!accNo || !name) {
+                showToast("Please provide all required account details", "warning");
+                return;
+            }
+
+            const registerBtn = document.getElementById("registerBtn");
+            const btnOriginalHTML = registerBtn.innerHTML;
+            registerBtn.innerHTML = `<span class="spinner"></span>`;
+            registerBtn.disabled = true;
+
+            fetch(`${baseURL}/create/${accNo}/${encodeURIComponent(name)}?type=${type}`, {
+                method: "POST"
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data.includes("already exists")) {
+                    showToast(data, "error");
+                    registerBtn.innerHTML = btnOriginalHTML;
+                    registerBtn.disabled = false;
+                    return;
+                }
+
+                showToast("Vault Ledger Opened Successfully!");
+                
+                // Fetch full created account object
+                fetch(`${baseURL}/account/${accNo}`)
+                .then(res => res.json())
+                .then(accObj => {
+                    activeAccount = accObj;
+                    initializeDashboard(accObj);
+                });
+            })
+            .catch(err => {
+                showToast("Failed to compile creation. Server error.", "error");
+                registerBtn.innerHTML = btnOriginalHTML;
+                registerBtn.disabled = false;
+            });
+        }
+
+        // INITIALIZE APP DASHBOARD
+        function initializeDashboard(account) {
+            document.getElementById("portal-container").style.display = "none";
+            document.getElementById("main-app").style.display = "grid";
+
+            const rawName = account.name || "Valued Customer";
+            const rawType = account.accountType || "SAVINGS";
+            const rawStatus = account.status || "ACTIVE";
+
+            // Sidebar profile setup
+            document.getElementById("sidebarName").innerText = rawName;
+            document.getElementById("sidebarAccNo").innerText = `#${account.accNo}`;
+            document.getElementById("sidebarAvatar").innerText = rawName.split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase();
+
+            // Set tier details
+            const tierBadge = document.getElementById("sidebarTier");
+            tierBadge.className = `tier-badge ${rawType.toLowerCase()}`;
+            tierBadge.innerText = rawType === "PREMIUM" ? "PREMIUM VIP" : rawType;
+
+            // Status Setup
+            const statusBadge = document.getElementById("sidebarStatus");
+            statusBadge.className = `status-badge ${rawStatus.toLowerCase()}`;
+            statusBadge.innerText = rawStatus;
+
+            // Card Rendering
+            const card = document.getElementById("virtualCard");
+            card.className = `virtual-card card-${rawType.toLowerCase()}`;
+            document.getElementById("cardBrandText").innerText = rawType === "PREMIUM" ? "APEX VIP" : rawType;
+            
+            // Format card number to visual bank spacing
+            const accNoStr = String(account.accNo);
+            const spacedAcc = accNoStr.padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2');
+            document.getElementById("cardNumberText").innerText = `4890 0012 ${spacedAcc}`;
+            document.getElementById("cardHolderText").innerText = rawName;
+            document.getElementById("cardStatusText").innerText = rawStatus;
+
+            // Load values
+            refreshLedgerValues();
+            calculateSimulation();
+        }
+
+        // REFRESH APP VALUES
+        function refreshLedgerValues() {
+            if (!activeAccount) return;
+
+            fetch(`${baseURL}/account/${activeAccount.accNo}`)
+            .then(res => res.json())
+            .then(acc => {
+                activeAccount = acc;
+                
+                // Set balances
+                document.getElementById("dashBalance").innerText = formatCurrency(acc.balance);
+                document.getElementById("sidebarStatus").innerText = acc.status;
+                document.getElementById("sidebarStatus").className = `status-badge ${acc.status.toLowerCase()}`;
+                
+                // Get transactions
+                fetch(`${baseURL}/transactions/${acc.accNo}`)
+                .then(res => res.json())
+                .then(txs => {
+                    transactionsList = txs;
+                    renderTransactions(txs);
+                    calculateSummaryStats(txs);
+                    calculateSimulation();
+                });
+            });
+        }
+
+        // RENDER LEDGERS
+        function renderTransactions(txs) {
+            // Mini Recent dashboard list
+            const miniList = document.getElementById("miniTransactions");
+            miniList.innerHTML = "";
+
+            if (txs.length === 0) {
+                miniList.innerHTML = `<div class="empty-tx"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>No recent adjustments</span></div>`;
+            } else {
+                const limit = txs.slice(0, 4);
+                limit.forEach(t => {
+                    const isPositive = t.type === "DEPOSIT" || t.type === "TRANSFER_RECEIVED" || t.type === "WELCOME";
+                    const isWelcome = t.type === "WELCOME";
+                    const amtClass = isWelcome ? "" : (isPositive ? "positive" : "negative");
+                    const prefix = isWelcome ? "" : (isPositive ? "+" : "-");
+                    const iconColor = t.type.toLowerCase().includes("transfer") ? "transfer" : (isPositive ? "deposit" : "withdrawal");
+                    
+                    let iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 17 12 13 16 8 11 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`;
+                    if (t.type === "DEPOSIT") {
+                        iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;
+                    } else if (t.type === "WITHDRAWAL") {
+                        iconSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`;
+                    }
+
+                    const formattedDate = new Date(t.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+                    const item = document.createElement("div");
+                    item.className = "tx-item";
+                    item.innerHTML = `
+                        <div class="tx-left">
+                            <div class="tx-icon-circle ${iconColor}">
+                                ${iconSVG}
+                            </div>
+                            <div class="tx-info">
+                                <h5>${t.description}</h5>
+                                <p>${formattedDate} • ${t.type}</p>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount ${amtClass}">${prefix}${formatCurrency(t.amount)}</div>
+                        </div>
+                    `;
+                    miniList.appendChild(item);
+                });
+            }
+
+            // Full Ledger Table
+            const tableBody = document.getElementById("fullLedgerTable");
+            tableBody.innerHTML = "";
+
+            if (txs.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-secondary);">No ledger records found.</td></tr>`;
+            } else {
+                txs.forEach(t => {
+                    const isPositive = t.type === "DEPOSIT" || t.type === "TRANSFER_RECEIVED" || t.type === "WELCOME";
+                    const isWelcome = t.type === "WELCOME";
+                    const amtClass = isWelcome ? "" : (isPositive ? "positive" : "negative");
+                    const prefix = isWelcome ? "" : (isPositive ? "+" : "-");
+                    const dateFormatted = new Date(t.timestamp).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td style="color: var(--text-secondary);">${dateFormatted}</td>
+                        <td><code style="font-family: monospace; color: #818cf8;">#TX-${t.id}</code></td>
+                        <td><span class="badge-type ${t.type.toLowerCase()}">${t.type.replace('_',' ')}</span></td>
+                        <td style="font-weight: 500;">${t.description}</td>
+                        <td class="tx-amount ${amtClass}" style="font-weight: 800;">${prefix}${formatCurrency(t.amount)}</td>
+                        <td><button class="btn-receipt" onclick="openReceiptModal(${JSON.stringify(t).replace(/"/g, '&quot;')})">Receipt</button></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+        }
+
+        // SUMMARY METRICS CALCULATOR
+        function calculateSummaryStats(txs) {
+            let inflowTotal = 0;
+            let outflowTotal = 0;
+
+            txs.forEach(t => {
+                if (t.type === "DEPOSIT" || t.type === "TRANSFER_RECEIVED") {
+                    inflowTotal += t.amount;
+                } else if (t.type === "WITHDRAWAL" || t.type === "TRANSFER_SENT") {
+                    outflowTotal += t.amount;
+                }
+            });
+
+            document.getElementById("dashCredits").innerText = formatCurrency(inflowTotal);
+            document.getElementById("dashDebits").innerText = formatCurrency(outflowTotal);
+        }
+
+        // SWITCH TAB METHOD
+        function switchAppTab(tabId, element) {
+            activeTab = tabId;
+
+            // Remove active classes
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(content => content.classList.remove("active"));
+
+            // Add active to current
+            if (element) element.classList.add("active");
+            document.getElementById(tabId).classList.add("active");
+
+            // Custom tab initialization rules
+            if (tabId === "history" || tabId === "overview" || tabId === "settings") {
+                refreshLedgerValues();
+            }
+            
+            // Set values in settings metadata
+            if (tabId === "settings" && activeAccount) {
+                const formattedDate = activeAccount.createdAt ? new Date(activeAccount.createdAt).toLocaleString("en-US", { dateStyle: "long" }) : "N/A";
+                const rawType = activeAccount.accountType || "SAVINGS";
+                const rawStatus = activeAccount.status || "ACTIVE";
+
+                document.getElementById("metaCreatedOn").innerText = formattedDate;
+                document.getElementById("metaTier").innerText = rawType;
+                document.getElementById("metaStatus").innerText = rawStatus;
+                
+                let apy = "3.0%";
+                if (rawType === "CHECKING") apy = "1.5%";
+                else if (rawType === "PREMIUM") apy = "5.5%";
+                
+                document.getElementById("metaRate").innerText = `${apy} APY`;
+
+                const toggleBtn = document.getElementById("toggleStatusBtn");
+                const actionTitle = document.getElementById("statusActionTitle");
+                const actionDesc = document.getElementById("statusActionDesc");
+
+                if (activeAccount.status === "ACTIVE") {
+                    toggleBtn.className = "toggle-btn";
+                    toggleBtn.innerText = "Lock Ledger";
+                    actionTitle.innerText = "Suspend Vault Account";
+                    actionTitle.style.color = "var(--danger)";
+                    actionDesc.innerText = "Locks standard operation flow. All inbound and outbound adjustments are denied.";
+                } else {
+                    toggleBtn.className = "toggle-btn activate";
+                    toggleBtn.innerText = "Unlock Ledger";
+                    actionTitle.innerText = "Activate Vault Account";
+                    actionTitle.style.color = "var(--success)";
+                    actionDesc.innerText = "Reopens the account allowing transactional ledgers to record data.";
+                }
+            }
+        }
+
+        // QUICK REDIRECT
+        function triggerViewAllLedger() {
+            const btn = document.getElementById("txHistoryBtnTab");
+            switchAppTab("history", btn);
+        }
+
+        // DEPOSIT OR WITHDRAW TYPE
+        function switchActionType(type) {
+            activeActionType = type;
+            document.getElementById("action-dep-tab").classList.remove("active");
+            document.getElementById("action-wd-tab").classList.remove("active");
+
+            if (type === "deposit") {
+                document.getElementById("action-dep-tab").classList.add("active");
+                document.getElementById("actionSubmitText").innerText = "Load Cash";
+                document.getElementById("actionAmountLabel").innerText = "Amount to Load ($)";
+            } else {
+                document.getElementById("action-wd-tab").classList.add("active");
+                document.getElementById("actionSubmitText").innerText = "Retrieve Cash";
+                document.getElementById("actionAmountLabel").innerText = "Amount to Retrieve ($)";
+            }
+        }
+
+        // APPLY PRESET CASH
+        function applyPreset(amt) {
+            const input = document.getElementById("actionAmount");
+            let val = parseFloat(input.value) || 0;
+            input.value = (val + amt).toFixed(2);
+        }
+
+        // PERFORM DEPOSIT/WITHDRAW ACTION
+        function performAction() {
+            const amountInput = document.getElementById("actionAmount");
+            const amount = parseFloat(amountInput.value.trim());
+
+            if (!amount || amount <= 0) {
+                showToast("Please enter a positive transaction amount.", "warning");
+                return;
+            }
+
+            const actionBtn = document.getElementById("actionSubmitBtn");
+            const btnOriginal = actionBtn.innerHTML;
+            actionBtn.innerHTML = `<span class="spinner"></span>`;
+            actionBtn.disabled = true;
+
+            const endpoint = `${baseURL}/${activeActionType}/${activeAccount.accNo}/${amount}`;
+
+            fetch(endpoint, { method: "POST" })
+            .then(res => res.text())
+            .then(data => {
+                if (data.includes("successfully")) {
+                    showToast(data);
+                    amountInput.value = "";
+                    refreshLedgerValues();
+                } else {
+                    showToast(data, "error");
+                }
+                actionBtn.innerHTML = btnOriginal;
+                actionBtn.disabled = false;
+            })
+            .catch(err => {
+                showToast("System error compiling transaction.", "error");
+                actionBtn.innerHTML = btnOriginal;
+                actionBtn.disabled = false;
+            });
+        }
+
+        // PERFORM FLUID TRANSFER
+        function performTransfer() {
+            const toAcc = document.getElementById("transferToAcc").value.trim();
+            const amount = parseFloat(document.getElementById("transferAmount").value.trim());
+
+            if (!toAcc || !amount || amount <= 0) {
+                showToast("Please input valid transfer details", "warning");
+                return;
+            }
+
+            const submitBtn = document.getElementById("transferSubmitBtn");
+            const btnOriginal = submitBtn.innerHTML;
+            submitBtn.innerHTML = `<span class="spinner"></span>`;
+            submitBtn.disabled = true;
+
+            fetch(`${baseURL}/transfer/${activeAccount.accNo}/${toAcc}/${amount}`, {
+                method: "POST"
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data.includes("successful")) {
+                    showToast(`Successfully moved ${formatCurrency(amount)} to Acc #${toAcc}`);
+                    document.getElementById("transferToAcc").value = "";
+                    document.getElementById("transferAmount").value = "";
+                    refreshLedgerValues();
+                } else {
+                    showToast(data, "error");
+                }
+                submitBtn.innerHTML = btnOriginal;
+                submitBtn.disabled = false;
+            })
+            .catch(err => {
+                showToast("Transfer rejected by security shield.", "error");
+                submitBtn.innerHTML = btnOriginal;
+                submitBtn.disabled = false;
+            });
+        }
+
+        // TOGGLE STATUS
+        function toggleAccountStatus() {
+            const toggleBtn = document.getElementById("toggleStatusBtn");
+            toggleBtn.innerHTML = `<span class="spinner"></span>`;
+            toggleBtn.disabled = true;
+
+            fetch(`${baseURL}/toggle-status/${activeAccount.accNo}`, {
+                method: "POST"
+            })
+            .then(res => res.text())
+            .then(data => {
+                showToast(data, data.includes("ACTIVE") ? "success" : "warning");
+                
+                // Reload dashboard
+                fetch(`${baseURL}/account/${activeAccount.accNo}`)
+                .then(res => res.json())
+                .then(acc => {
+                    activeAccount = acc;
+                    initializeDashboard(acc);
+                    switchAppTab("settings");
+                    toggleBtn.disabled = false;
+                });
+            })
+            .catch(err => {
+                showToast("Administrative update failed.", "error");
+                toggleBtn.disabled = false;
+            });
+        }
+
+        // CALCULATE SIMULATION Horozons
+        function calculateSimulation() {
+            if (!activeAccount) return;
+
+            const rawType = activeAccount.accountType || "SAVINGS";
+            let rate = 0.03; // Savings standard
+            if (rawType === "CHECKING") rate = 0.015;
+            else if (rawType === "PREMIUM") rate = 0.055;
+
+            const years = parseInt(document.getElementById("simYears").value);
+            const balance = activeAccount.balance;
+
+            // Future value = P * (1 + r)^t
+            const futureVal = balance * Math.pow((1 + rate), years);
+
+            document.getElementById("simResult").innerText = formatCurrency(futureVal);
+            document.getElementById("simInterestDesc").innerText = `Calculated at ${(rate * 100).toFixed(1)}% Annual Compound Interest (${rawType} APY).`;
+        }
+
+        // LEDGER SEARCH/FILTER
+        function filterLedger() {
+            const searchVal = document.getElementById("txSearchInput").value.toLowerCase();
+            const filterVal = document.getElementById("txFilterSelect").value;
+
+            const filtered = transactionsList.filter(t => {
+                // Search filter
+                const matchesSearch = 
+                    t.description.toLowerCase().includes(searchVal) || 
+                    t.type.toLowerCase().includes(searchVal) || 
+                    String(t.id).includes(searchVal);
+
+                // Type filter
+                let matchesType = true;
+                if (filterVal === "DEPOSIT") {
+                    matchesType = t.type === "DEPOSIT";
+                } else if (filterVal === "WITHDRAWAL") {
+                    matchesType = t.type === "WITHDRAWAL";
+                } else if (filterVal === "TRANSFER") {
+                    matchesType = t.type === "TRANSFER_SENT" || t.type === "TRANSFER_RECEIVED";
+                }
+
+                return matchesSearch && matchesType;
+            });
+
+            renderTransactions(filtered);
+        }
+
+        // DOWNLOAD LEDGER AS CSV
+        function downloadCSV() {
+            if (transactionsList.length === 0) {
+                showToast("Nothing to download", "warning");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Timestamp,Reference ID,Operation Type,Description,Movement Amount\n";
+
+            transactionsList.forEach(t => {
+                const isPositive = t.type === "DEPOSIT" || t.type === "TRANSFER_RECEIVED" || t.type === "WELCOME";
+                const isWelcome = t.type === "WELCOME";
+                const prefix = isWelcome ? "" : (isPositive ? "+" : "-");
+                const date = new Date(t.timestamp).toISOString();
+                const safeDesc = t.description.replace(/,/g, ' ');
+                
+                csvContent += `${date},#TX-${t.id},${t.type},${safeDesc},${prefix}${t.amount}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `apex_ledger_acc_${activeAccount.accNo}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("CSV Ledger Downloaded Successfully!");
+        }
+
+        // RECEIPT MODAL TRIGGERS
+        function openReceiptModal(tx) {
+            document.getElementById("recDate").innerText = new Date(tx.timestamp).toLocaleString();
+            document.getElementById("recId").innerText = `#TX-${tx.id}`;
+            document.getElementById("recAcc").innerText = activeAccount.accNo;
+            document.getElementById("recType").innerText = tx.type.replace('_', ' ');
+            document.getElementById("recNote").innerText = tx.description;
+            
+            const isPositive = tx.type === "DEPOSIT" || tx.type === "TRANSFER_RECEIVED" || tx.type === "WELCOME";
+            const isWelcome = tx.type === "WELCOME";
+            const prefix = isWelcome ? "" : (isPositive ? "+" : "-");
+            document.getElementById("recAmount").innerText = `${prefix}${formatCurrency(tx.amount)}`;
+            
+            const isSend = tx.type === "WITHDRAWAL" || tx.type === "TRANSFER_SENT";
+            document.getElementById("recAmount").style.color = isWelcome ? "white" : (isSend ? "var(--danger)" : "var(--success)");
+
+            document.getElementById("receiptModalOverlay").classList.add("active");
+        }
+
+        function closeReceiptModal(e) {
+            if (e.target.id === "receiptModalOverlay") {
+                document.getElementById("receiptModalOverlay").classList.remove("active");
+            }
+        }
+
+        // HELPERS
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+        }
+
+        function logout() {
+            activeAccount = null;
+            transactionsList = [];
+            
+            // Clean forms
+            document.getElementById("loginAccNo").value = "";
+            document.getElementById("regAccNo").value = "";
+            document.getElementById("regName").value = "";
+            
+            // Reset nav to overview
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+            document.querySelector(".nav-item").classList.add("active");
+            document.querySelectorAll(".tab-content").forEach(content => content.classList.remove("active"));
+            document.getElementById("overview").classList.add("active");
+
+            // Return to portal gate
+            document.getElementById("main-app").style.display = "none";
+            document.getElementById("portal-container").style.display = "grid";
+            
+            showToast("Vault closed. You have logged out safely.");
+        }
+    </script>
+</body>
+</html>
